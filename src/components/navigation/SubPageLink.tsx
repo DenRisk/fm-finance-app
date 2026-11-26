@@ -1,31 +1,22 @@
-'use client'
-
 import React from 'react';
+import Link from 'next/link'
 import {PageIds} from '../../types/page'
-import Button from '@/components/common/Button'
 import Icon from '@/components/common/Icon'
-import { useRouter } from 'next/navigation'
-
 
 type QuickLinkTitleProps = {
     title: string;
     pageId: PageIds;
+    linkLabel?: string;
 }
 
-const SubPageLink = ({title, pageId}: QuickLinkTitleProps) => {
-    const router = useRouter()
-
-    const navigate = () => {
-        router.push(pageId)
-    }
-
+const SubPageLink = ({title, pageId, linkLabel = 'See Details'}: QuickLinkTitleProps) => {
     return (
         <div className='flex justify-between items-center'>
             <h2 className='text-2'>{title}</h2>
-            <Button type='button-transparent' onClick={navigate} >
-                <span className='text-4'>See Details</span>
+            <Link href={pageId} className='flex items-center gap-x-3 text-4 text-grey-500 hover:text-grey-900'>
+                {linkLabel} <span className='sr-only'>{title}</span>
                 <Icon id='caretRight' pointer={true} useCurrentColor={true}/>
-            </Button>
+            </Link>
         </div>
     );
 };

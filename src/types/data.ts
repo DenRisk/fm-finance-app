@@ -1,17 +1,19 @@
+export type Transaction = {
+    avatar: string;
+    name: string;
+    category: string;
+    date: string;
+    amount: number;
+    recurring: boolean;
+};
+
 export type FinancialData = {
     balance: {
         current: number;
         income: number;
         expenses: number;
     };
-    transactions: {
-        avatar: string;
-        name: string;
-        category: string;
-        date: string;
-        amount: number;
-        recurring: boolean;
-    }[];
+    transactions: Transaction[];
     budgets: Budget[];
     pots: Pot[];
 };

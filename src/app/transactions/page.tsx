@@ -1,3 +1,5 @@
+'use client'
+
 import Heading from '@/components/common/Heading'
 import TransactionTable from '@/components/pages/transactions/TransactionTable'
 

@@ -1,7 +1,8 @@
 'use client'
 
-import React, {useState} from 'react';
+import React, {useCallback, useId, useRef, useState} from 'react';
 import Icon, {IconIds} from '@/components/common/Icon'
+import {useDismiss} from '../../util/useDismiss'
 
 export type DropDownOption = {
     id: string
@@ -11,54 +12,62 @@ export type DropDownOption = {
 type DropdownInputProps = {
     options: DropDownOption[]
     iconId: IconIds
-    defaultOptionId?: string
-    label?: string
+    value: string
+    onChange: (id: string) => void
+    label: string
 }
 
-const DropdownInput = ({options, iconId, defaultOptionId, label}: DropdownInputProps) => {
-    const [selectedOption, setSelectedOption] = useState<DropDownOption>(options.find(option => option.id === defaultOptionId) || options[0]);
+const DropdownInput = ({options, iconId, value, onChange, label}: DropdownInputProps) => {
     const [isOpen, setIsOpen] = useState<boolean>(false);
+    const ref = useRef<HTMLDivElement>(null);
+    const listId = useId();
+    const close = useCallback(() => setIsOpen(false), []);
+    useDismiss(ref, isOpen, close);
 
-    const openDropdown = () => {
-        setIsOpen(!isOpen);
-    }
+    const selected = options.find(option => option.id === value) ?? options[0];
 
-    const setOption = (option: DropDownOption) => {
-        setSelectedOption(option);
+    const choose = (option: DropDownOption) => {
+        onChange(option.id);
         setIsOpen(false);
     }
 
     return (
-        <div className='relative flex gap-x-2 items-center'>
-            {
-                label && <span className='hidden md:inline text-4 text-beige-500 text-nowrap'>{label}</span>
-            }
+        <div ref={ref} className='relative flex gap-x-2 items-center shrink-0'>
+            <span className='hidden md:inline text-4 text-grey-500 text-nowrap'>{label}</span>
             <button
-                onClick={openDropdown}
-                className='hidden md:flex gap-x-4 py-3 px-5 text-4 border border-solid border-beige-500 rounded-lg hover:border-grey-500 items-center'>
-                <div className='grow text-grey-900 placeholder:text-beige-500 text-nowrap text-ellipsis'>
-                    {selectedOption.label}
-                </div>
-                <div className={`${isOpen ? 'rotate-180' : 0}`}>
+                type='button'
+                aria-haspopup='true'
+                aria-expanded={isOpen}
+                aria-controls={listId}
+                aria-label={`${label}: ${selected.label}`}
+                onClick={() => setIsOpen(open => !open)}
+                className='flex items-center gap-x-4 md:py-3 md:px-5 text-4 md:border md:border-solid md:border-beige-500 rounded-lg hover:border-grey-500'>
+                <span className='hidden md:block grow text-grey-900 text-nowrap'>{selected.label}</span>
+                <span className={`hidden md:block transition-transform ${isOpen ? 'rotate-180' : ''}`}>
                     <Icon id='caretDown'/>
-                </div>
+                </span>
+                <span className='md:hidden'>
+                    <Icon id={iconId} pointer={true}/>
+                </span>
             </button>
 
-            <button className='block md:hidden' onClick={openDropdown}>
-                <Icon id={iconId} pointer={true}/>
-            </button>
-
-            <div className={`rounded-lg bg-white shadow-dropdown absolute top-16 right-0 md:left-0 text-nowrap ${isOpen ? 'block' : 'hidden'}`}>
-                <ul className='px-5 divide-y divide-grey-100'>
-                    {options.map(option => (
-                        <li key={option.id}>
-                            <button className={`${selectedOption.id === option.id ? 'text-4-bold' : 'text-4'} hover:text-beige-500 py-3 w-full`} onClick={() => setOption(option)}>{option.label}</button>
-                        </li>
-                    ))}
-                </ul>
-            </div>
+            <ul
+                id={listId}
+                aria-label={label}
+                className={`absolute z-20 top-full mt-4 right-0 md:left-auto min-w-full max-h-80 overflow-y-auto rounded-lg bg-white shadow-dropdown px-5 divide-y divide-grey-100 text-nowrap ${isOpen ? 'block' : 'hidden'}`}>
+                {options.map(option => (
+                    <li key={option.id}>
+                        <button
+                            type='button'
+                            aria-pressed={selected.id === option.id}
+                            className={`${selected.id === option.id ? 'text-4-bold' : 'text-4'} text-left hover:text-grey-500 py-3 w-full`}
+                            onClick={() => choose(option)}>
+                            {option.label}
+                        </button>
+                    </li>
+                ))}
+            </ul>
         </div>
-
     );
 };
 
